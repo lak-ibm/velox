@@ -139,6 +139,9 @@ projection.
 
 ## Results
 
+The [initial comparison](RESULTS.md) includes separate CPU and cuDF tables,
+all repetitions, fixture metadata and [reproduction commands](REPRODUCE.md).
+
 Run generation, downloads and builds to completion before measuring. Use at
 least one complete untimed warmup and three serial timed repetitions. These are
 warm host-local file scans: correctness checks and warmup populate the OS cache.
