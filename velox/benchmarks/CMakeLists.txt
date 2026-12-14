@@ -30,8 +30,12 @@ if(${VELOX_BUILD_TEST_UTILS})
     glog::glog
   )
 
-  add_library(velox_benchmark_builder ExpressionBenchmarkBuilder.cpp)
-  velox_add_test_headers(velox_benchmark_builder ExpressionBenchmarkBuilder.h)
+  add_library(velox_benchmark_builder ExpressionBenchmarkBuilder.cpp ExpressionBenchmarkCases.cpp)
+  velox_add_test_headers(
+    velox_benchmark_builder
+    ExpressionBenchmarkBuilder.h
+    ExpressionBenchmarkCases.h
+  )
   target_link_libraries(velox_benchmark_builder ${velox_benchmark_deps} velox_vector_test_lib)
 
   # This is a workaround for the use of VectorTestBase.h which includes gtest.h
@@ -67,6 +71,9 @@ endif()
 
 if(${VELOX_ENABLE_BENCHMARKS_BASIC})
   add_subdirectory(basic)
+  if(VELOX_ENABLE_PARQUET AND VELOX_ENABLE_HIVE_CONNECTOR AND VELOX_ENABLE_EXEC)
+    add_subdirectory(expression)
+  endif()
 endif()
 
 if(${VELOX_ENABLE_BENCHMARKS})
