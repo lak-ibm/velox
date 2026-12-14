@@ -1,8 +1,8 @@
 # Reproduce the expression format comparison
 
-The comparison in [RESULTS.md](RESULTS.md) completed all 32 combinations and
+The comparison in [RESULTS.md][initial-results] completed all 32 combinations and
 96 timed repetitions successfully. These commands reproduce its build settings,
-fixtures and serial measurement arguments. [commands.jsonl](commands.jsonl)
+fixtures and serial measurement arguments. [commands.jsonl][initial-commands]
 records the executed preparation and measurement invocations and exit statuses.
 
 Use a clean checkout of measured implementation
@@ -19,7 +19,7 @@ The commands below pin CMake to the measured version, 4.3.2. GPU execution
 requires the NVIDIA container runtime and access to a supported device; CUDA
 architecture 120 matches the GPU used in the report. Hardware, library versions
 and the differing reader/evaluator defaults are recorded in
-[RESULTS.md](RESULTS.md).
+[RESULTS.md][initial-results].
 
 For example, start a shell in that public image from the host checkout:
 
@@ -184,8 +184,8 @@ done
 Preparation verifies every value using fresh readers before publishing
 manifests. The manifests identify the source revision, generator options,
 schema, rows, writer/library versions and profile settings, and reject
-incompatible reuse. [fixture-metadata.json](fixture-metadata.json) records the
-measured fixtures; [RESULTS.md](RESULTS.md) describes their encoding and
+incompatible reuse. [fixture-metadata.json][initial-fixtures] records the
+measured fixtures; [RESULTS.md][initial-results] describes their encoding and
 compression policies and observations.
 
 ## Run the serial matrix
@@ -236,6 +236,10 @@ separate untimed run. `eq_ab` remains a Boolean projection and returns every
 source row.
 
 Preserve unsuccessful combinations and report formats separately for each
-backend. [RESULTS.md](RESULTS.md) documents observed placement and batching,
+backend. [RESULTS.md][initial-results] documents observed placement and batching,
 reader/evaluator defaults, and decimal GB/s calculations. Missing reader byte
 counters remain N/A; neither input nor logical throughput measures PCIe bandwidth.
+
+[initial-results]: https://github.com/lak-ibm/velox/blob/expr-bench-results/velox/benchmarks/expression/RESULTS.md
+[initial-commands]: https://github.com/lak-ibm/velox/blob/expr-bench-results/velox/benchmarks/expression/commands.jsonl
+[initial-fixtures]: https://github.com/lak-ibm/velox/blob/expr-bench-results/velox/benchmarks/expression/fixture-metadata.json

@@ -139,7 +139,7 @@ projection.
 
 ## Results
 
-The [initial comparison](RESULTS.md) includes separate CPU and cuDF tables,
+The [initial comparison][initial-results] includes separate CPU and cuDF tables,
 all repetitions, fixture metadata and [reproduction commands](REPRODUCE.md).
 
 Run generation, downloads and builds to completion before measuring. Use at
@@ -169,3 +169,5 @@ and GPU device output are intentional distinct endpoints, so these tables are
 not CPU/GPU speedup comparisons. Save exact commands, exit statuses, build/source
 and compiler versions, hardware identity, manifests and every repetition with
 the report. Keep generated fixtures and machine-specific logs out of commits.
+
+[initial-results]: https://github.com/lak-ibm/velox/blob/expr-bench-results/velox/benchmarks/expression/RESULTS.md
