@@ -52,6 +52,27 @@ function(velox_add_cudf_test)
   target_link_libraries(${ARG_NAME} ${ARG_LIBS} gtest gtest_main gmock)
 endfunction()
 
+if(TARGET velox_expression_benchmark_cudf)
+  velox_add_cudf_test(
+    NAME velox_cudf_expression_benchmark_test
+    SOURCES Main.cpp ../../../benchmarks/expression/tests/ExpressionBenchmarkCudfTest.cpp
+    LIBS
+      velox_expression_benchmark_cudf
+      velox_expression_benchmark_execution
+      velox_expression_benchmark_data
+      velox_expression_benchmark
+      velox_benchmark_builder
+      velox_cudf_exec
+      velox_cudf_expression
+      velox_cudf_vector
+      cudf::cudf
+      velox_hive_connector
+      velox_test_util
+      velox_exec_test_lib
+      velox_functions_prestosql
+  )
+endif()
+
 if(VELOX_ENABLE_ABFS)
   velox_add_cudf_test(
     NAME velox_cudf_abfs_read_test

@@ -21,7 +21,7 @@
 #include <folly/init/Init.h>
 
 #include "velox/benchmarks/ExpressionBenchmarkBuilder.h"
-#include "velox/core/QueryConfig.h"
+#include "velox/benchmarks/ExpressionBenchmarkCases.h"
 #include "velox/functions/prestosql/registration/RegistrationFunctions.h"
 
 using namespace facebook;
@@ -29,60 +29,28 @@ using namespace facebook::velox;
 
 namespace {
 
-void addArithmeticBenchmarks(
-    ExpressionBenchmarkBuilder& builder,
-    const std::string& prefix) {
+void addBenchmarks(ExpressionBenchmarkBuilder& builder, bool fastPath) {
   for (auto vectorSize : {1'024, 4'096, 40'960, 99'999}) {
-    builder
-        .addBenchmarkSet(
-            fmt::format("{}_arith_batch{}", prefix, vectorSize),
-            ROW({"a", "b", "c", "d"}, {DOUBLE(), DOUBLE(), DOUBLE(), DOUBLE()}))
-        .withFuzzerOptions(
-            {.vectorSize = static_cast<size_t>(vectorSize), .nullRatio = 0.0})
-        // Simple arithmetic — 1 node.
-        .addExpression("add_ab", "a + b")
-        // Complex arithmetic — 7 nodes.
-        .addExpression("complex_7n", "(a + b) * c + (a - d) * b")
-        // Deep tree — 15 nodes, depth 8 (left-skewed chain).
-        .addExpression(
-            "deep_15n_d8", "((((((a + b) * c - d) + a) * b - c) + d) * a - b)")
-        .withIterations(1'000);
-  }
-}
-
-void addComparisonBenchmarks(
-    ExpressionBenchmarkBuilder& builder,
-    const std::string& prefix) {
-  for (auto vectorSize : {1'024, 4'096, 40'960, 99'999}) {
-    builder
-        .addBenchmarkSet(
-            fmt::format("{}_cmp_batch{}", prefix, vectorSize),
-            ROW({"a", "b"}, {DOUBLE(), DOUBLE()}))
-        .withFuzzerOptions(
-            {.vectorSize = static_cast<size_t>(vectorSize), .nullRatio = 0.0})
-        // Comparison — 1 node.
-        .addExpression("eq_ab", "a = b")
-        .withIterations(1'000);
-  }
-}
-
-void addConstMixedBenchmarks(
-    ExpressionBenchmarkBuilder& builder,
-    const std::string& prefix) {
-  for (auto vectorSize : {1'024, 4'096, 40'960, 99'999}) {
-    builder
-        .addBenchmarkSet(
-            fmt::format("{}_const_batch{}", prefix, vectorSize),
-            ROW({"a", "b"}, {DOUBLE(), DOUBLE()}))
-        .withFuzzerOptions(
-            {.vectorSize = static_cast<size_t>(vectorSize), .nullRatio = 0.0})
-        // 1 constant.
-        .addExpression("const_1", "a + 1.5")
-        // 2 constants.
-        .addExpression("const_2", "(a + 1.5) * 2.0")
-        // 3 constants mixed with columns — 7 nodes.
-        .addExpression("const_3_7n", "(a + 1.5) * 2.0 + (a - 3.0) * b")
-        .withIterations(1'000);
+    ExpressionBenchmarkSet* set = nullptr;
+    std::string previousGroup;
+    for (const auto& definition :
+         flatNoNullsExpressionBenchmarks(vectorSize, fastPath)) {
+      if (definition.group != previousGroup) {
+        for (const auto& [key, value] : definition.queryConfigs) {
+          builder.setQueryConfig(key, value);
+        }
+        set = &builder.addBenchmarkSet(
+            fmt::format(
+                "{}_{}_batch{}",
+                fastPath ? "on" : "off",
+                definition.group,
+                vectorSize),
+            definition.inputType);
+        set->withFuzzerOptions(definition.fuzzerOptions).withIterations(1'000);
+        previousGroup = definition.group;
+      }
+      set->addExpression(definition.name, definition.expression);
+    }
   }
 }
 
@@ -95,16 +63,11 @@ int main(int argc, char** argv) {
 
   // Fast path ON (default).
   ExpressionBenchmarkBuilder fastPathOn;
-  addArithmeticBenchmarks(fastPathOn, "on");
-  addComparisonBenchmarks(fastPathOn, "on");
-  addConstMixedBenchmarks(fastPathOn, "on");
+  addBenchmarks(fastPathOn, true);
 
   // Fast path OFF via config.
   ExpressionBenchmarkBuilder fastPathOff;
-  fastPathOff.setQueryConfig(core::QueryConfig::kExprEvalFlatNoNulls, "false");
-  addArithmeticBenchmarks(fastPathOff, "off");
-  addComparisonBenchmarks(fastPathOff, "off");
-  addConstMixedBenchmarks(fastPathOff, "off");
+  addBenchmarks(fastPathOff, false);
 
   fastPathOn.registerBenchmarks();
   fastPathOff.registerBenchmarks();
